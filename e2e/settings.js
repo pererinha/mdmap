@@ -28,6 +28,8 @@ const rowPart = ([name, part]) => {
   const item = Array.from(document.querySelectorAll('.modal.mod-settings .vertical-tab-content .setting-item')).find(i => i.querySelector('.setting-item-name')?.textContent.trim() === name);
   const el = part ? item?.querySelector(part) : item;
   if (!el) return null;
+  // The tab can be taller than the settings window; the row is scrolled into view before the mouse clicks it.
+  el.scrollIntoView({ block: 'center', behavior: 'instant' });
   const r = el.getBoundingClientRect();
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 };
