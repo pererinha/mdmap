@@ -1,8 +1,9 @@
 // The plugin's settings tab has what the gear in a map has: "Show paragraphs" switched there hides and shows the
 // paragraph nodes of the open map, and is off-limits while list items are not nodes; "Show clicked node in the note"
 // is there; "Node colors" opens the map's colour editor in a modal in the settings window, and a colour picked there
-// colours the open map; "Use theme colors" drops it. The settings search finds the new rows. The settings, colours and
-// search text from before are put back. The settings open in a popout window, a page of its own.
+// colours the open map; "Use theme colors" drops it; "Scroll to zoom" switched there makes the open map's mouse wheel
+// zoom, and switched back off, move the map. The settings search finds the new rows. The settings, colours and search
+// text from before are put back. The settings open in a popout window, a page of its own.
 const { connect, sleep, reloadPlugin, openEditor, md } = require('./lib');
 
 const FILE = 'Settings-e2e.md';
@@ -43,6 +44,22 @@ const rowState = (page, name) => page.evaluate(name => {
 const paragraphNodes = page => page.evaluate(() => document.querySelectorAll('.mdmap-paragraph-node').length);
 const branchColor = (page, title) => page.evaluate(title => getComputedStyle(Array.from(document.querySelectorAll('.mdmap-node')).find(n => n.querySelector('.mdmap-title')?.textContent === title)).borderTopColor, title);
 const saved = page => page.evaluate(async () => JSON.parse(await app.vault.adapter.read('.obsidian/plugins/mdmap/data.json')));
+const flowViewport = page => page.evaluate(() => app.workspace.getLeavesOfType('mdmap')[0].view.editor.instance.getViewport());
+/** A wheel gesture over the map's empty canvas, below the nodes; returns the viewport before and after it. */
+async function wheelOnMap(page) {
+  const point = await page.evaluate(() => {
+    const r = app.workspace.getLeavesOfType('mdmap')[0].view.contentEl.querySelector('.react-flow__pane').getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height * 0.85 };
+  });
+  await page.mouse.move(point.x, point.y);
+  const before = await flowViewport(page);
+  for (let i = 0; i < 10; i++) {
+    await page.mouse.wheel({ deltaX: 0, deltaY: -12 });
+    await sleep(16);
+  }
+  await sleep(400);
+  return { before, after: await flowViewport(page) };
+}
 
 (async () => {
   const ctx = await connect();
@@ -51,12 +68,12 @@ const saved = page => page.evaluate(async () => JSON.parse(await app.vault.adapt
   const previous = await page.evaluate(async ({ file, content }) => {
     const existing = app.vault.getAbstractFileByPath(file);
     if (existing) await app.vault.modify(existing, content); else await app.vault.create(file, content);
-    const { colors, listItemsAsNodes, paragraphsAsNodes, revealInNote } = app.plugins.plugins.mdmap.settings;
-    return { colors, listItemsAsNodes, paragraphsAsNodes, revealInNote };
+    const { colors, listItemsAsNodes, paragraphsAsNodes, revealInNote, scrollToZoom } = app.plugins.plugins.mdmap.settings;
+    return { colors, listItemsAsNodes, paragraphsAsNodes, revealInNote, scrollToZoom };
   }, { file: FILE, content: NOTE });
   await page.evaluate(async () => {
     const plugin = app.plugins.plugins.mdmap;
-    Object.assign(plugin.settings, { listItemsAsNodes: true, paragraphsAsNodes: true, revealInNote: true, colors: { light: { root: '', rootText: '', branches: [] }, dark: { root: '', rootText: '', branches: [] } } });
+    Object.assign(plugin.settings, { listItemsAsNodes: true, paragraphsAsNodes: true, revealInNote: true, scrollToZoom: false, colors: { light: { root: '', rootText: '', branches: [] }, dark: { root: '', rootText: '', branches: [] } } });
     await plugin.saveSettings();
   });
   let search = null;
@@ -76,7 +93,7 @@ const saved = page => page.evaluate(async () => JSON.parse(await app.vault.adapt
     const rows = await settings.evaluate(() => Array.from(document.querySelectorAll('.modal.mod-settings .vertical-tab-content .setting-item-name')).map(e => e.textContent.trim()));
     const heading = await settings.evaluate(() => document.querySelector('.modal.mod-settings .vertical-tab-content').textContent.includes('Colors'));
     console.log('rows:', JSON.stringify(rows), '| the gear\'s settings are there:',
-      ['Show paragraphs', 'Show clicked node in the note', 'Node colors', 'Use theme colors'].every(n => rows.includes(n)) && heading,
+      ['Show paragraphs', 'Show clicked node in the note', 'Scroll to zoom', 'Node colors', 'Use theme colors'].every(n => rows.includes(n)) && heading,
       '| "Use theme colors" off with nothing picked:', (await rowState(settings, 'Use theme colors')).disabled);
 
     // 2. "Show paragraphs" switched off and on in the tab changes the open map at once
@@ -124,7 +141,24 @@ const saved = page => page.evaluate(async () => JSON.parse(await app.vault.adapt
     console.log('Primeiro back to the theme:', back === LIGHT_GREEN, '| saved empty:', JSON.stringify((await saved(page)).colors.light) === JSON.stringify({ root: '', rootText: '', branches: [] }),
       '| "Use theme colors" off again:', (await rowState(settings, 'Use theme colors')).disabled);
 
-    // 7. the settings search finds the new rows
+    // 7. "Scroll to zoom", off at first: on in the tab, the wheel zooms the open map; off again, it moves it. Last of the
+    // clicks: the wheel over the main window leaves it the active one, where a modal opened next would go.
+    const zoomRow = await settings.evaluate(() => {
+      const item = Array.from(document.querySelectorAll('.modal.mod-settings .vertical-tab-content .setting-item')).find(i => i.querySelector('.setting-item-name')?.textContent.trim() === 'Scroll to zoom');
+      return item?.querySelector('.setting-item-description')?.textContent.trim() ?? null;
+    });
+    const zoomAtFirst = await rowState(settings, 'Scroll to zoom');
+    await click(settings, rowPart, ['Scroll to zoom', '.checkbox-container']);
+    const zoomOn = { saved: (await saved(page)).scrollToZoom, row: (await rowState(settings, 'Scroll to zoom')).on, wheel: await wheelOnMap(page) };
+    await click(settings, rowPart, ['Scroll to zoom', '.checkbox-container']);
+    const zoomOff = { saved: (await saved(page)).scrollToZoom, row: (await rowState(settings, 'Scroll to zoom')).on, wheel: await wheelOnMap(page) };
+    console.log('Scroll to zoom description:', JSON.stringify(zoomRow), '| off at first:', zoomAtFirst.on === false);
+    console.log('Scroll to zoom on in the tab: saved', zoomOn.saved, '| row on', zoomOn.row, '| zoom', zoomOn.wheel.before.zoom.toFixed(3), '->', zoomOn.wheel.after.zoom.toFixed(3),
+      '| the wheel zooms the open map:', zoomOn.saved === true && zoomOn.wheel.after.zoom > zoomOn.wheel.before.zoom);
+    console.log('Scroll to zoom off in the tab: saved', zoomOff.saved, '| row on', zoomOff.row, '| y', zoomOff.wheel.before.y.toFixed(1), '->', zoomOff.wheel.after.y.toFixed(1),
+      '| the wheel moves the open map, zoom unchanged:', zoomOff.saved === false && zoomOff.wheel.after.zoom === zoomOff.wheel.before.zoom && Math.round(zoomOff.wheel.after.y - zoomOff.wheel.before.y) === 120);
+
+    // 8. the settings search finds the new rows
     await settings.focus('.modal.mod-settings input[type=search]');
     await settings.evaluate(() => document.querySelector('.modal.mod-settings input[type=search]').select());
     await settings.keyboard.type('paragraphs');
@@ -153,7 +187,7 @@ const saved = page => page.evaluate(async () => JSON.parse(await app.vault.adapt
     }, { file: FILE, previous });
     await reloadPlugin(page);
     const after = await saved(page);
-    console.log('settings from before put back:', JSON.stringify({ colors: after.colors, listItemsAsNodes: after.listItemsAsNodes, paragraphsAsNodes: after.paragraphsAsNodes, revealInNote: after.revealInNote }) === JSON.stringify(previous));
+    console.log('settings from before put back:', JSON.stringify({ colors: after.colors, listItemsAsNodes: after.listItemsAsNodes, paragraphsAsNodes: after.paragraphsAsNodes, revealInNote: after.revealInNote, scrollToZoom: after.scrollToZoom }) === JSON.stringify(previous));
   }
   browser.disconnect();
 })().catch(e => { console.error('ERR', e); process.exit(1); });
