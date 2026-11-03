@@ -86,6 +86,11 @@ export default class EditorView extends ItemView {
         this.contentEl.setCssProps(props);
     }
 
+    /** The map's mouse wheel follows the "Scroll to zoom" setting. */
+    applyScrollToZoom() {
+        this.editor?.setScrollToZoom(this.settings.scrollToZoom);
+    }
+
     /** Scrolls the note open next to the map to the node's line and highlights it; null clears the highlight. */
     reveal(id: string | null) {
         const note = this.app.workspace

@@ -7,6 +7,8 @@ export interface MdmapSettings {
     revealInNote: boolean;
     /** The map saves the point where the user left it in the note's positions block, and opens there again. */
     rememberPosition: boolean;
+    /** The mouse wheel zooms the map instead of moving it; two-finger trackpad scrolling sends the same events and zooms too. */
+    scrollToZoom: boolean;
     /** The mind map's share of the window when it opens next to the note, in percent; the note gets the rest. */
     mapWidth: number;
     /** The collapsed nodes of each note, by the note's path, as title paths ("A/B" for B under A). */
@@ -55,6 +57,7 @@ export const DEFAULT_SETTINGS: MdmapSettings = {
     paragraphsAsNodes: true,
     revealInNote: true,
     rememberPosition: false,
+    scrollToZoom: false,
     mapWidth: 50,
     collapsed: {},
     // Replaced whole on every change, never changed in place.

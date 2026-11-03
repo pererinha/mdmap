@@ -31,6 +31,11 @@ export default class MdmapPlugin extends Plugin {
             this.settings.rememberPosition = !this.settings.rememberPosition;
             void this.saveSettings();
         },
+        toggleScrollToZoom: () => {
+            this.settings.scrollToZoom = !this.settings.scrollToZoom;
+            void this.saveSettings();
+            this.maps().forEach(view => view.applyScrollToZoom());
+        },
         setColors: colors => {
             this.settings.colors = colors;
             void this.saveSettings();

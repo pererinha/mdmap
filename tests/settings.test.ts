@@ -54,3 +54,9 @@ describe('remember map position', () => {
         expect(DEFAULT_SETTINGS.rememberPosition).to.equal(false);
     });
 });
+
+describe('scroll to zoom', () => {
+    it('is off until the user turns it on', () => {
+        expect(DEFAULT_SETTINGS.scrollToZoom).to.equal(false);
+    });
+});

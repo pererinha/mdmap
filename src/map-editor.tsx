@@ -56,6 +56,8 @@ export interface MapEditorHandle {
     focusSearch(): void;
     /** Hides the children of exactly these nodes, as the note's folds ask; tells the view like any other change. */
     setCollapsed(ids: string[]): void;
+    /** On, the mouse wheel zooms the map; off, it moves the map. */
+    setScrollToZoom(on: boolean): void;
     /** The React Flow instance, for scripts that drive the view. */
     instance: ReactFlowInstance<EditorNode>;
 }
@@ -372,6 +374,7 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
     /** Whether the undo and redo buttons have something to do. */
     const [history, setHistory] = useState({ undo: false, redo: false });
     const [locked, setLocked] = useState(settings.locked);
+    const [scrollToZoom, setScrollToZoom] = useState(settings.scrollToZoom);
     const selectedId = useRef<string | null>(null);
     const [nodes, setNodes, onNodesChange] = useNodesState<EditorNode>([]);
     const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -644,6 +647,7 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
                 changeCollapsed(new Set(ids));
                 render(rootRef.current);
             },
+            setScrollToZoom,
             instance: flow,
         };
         onReady(handleRef.current);
@@ -958,7 +962,8 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
                 onConnectEnd={onConnectEnd}
                 connectOnClick={false}
                 nodeDragThreshold={4}
-                panOnScroll
+                // Off, the wheel moves the map and Cmd/Ctrl+wheel or a pinch zooms; on, React Flow's default: the wheel zooms.
+                panOnScroll={!scrollToZoom}
                 panOnScrollSpeed={1}
                 onMoveEnd={onMoveEnd}
                 deleteKeyCode={null}

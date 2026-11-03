@@ -23,6 +23,7 @@ export class MdmapSettingTab extends PluginSettingTab {
             },
             { name: t('showClickedNode'), desc: t('showClickedNodeDesc'), control: { type: 'toggle', key: 'revealInNote' } },
             { name: t('rememberPosition'), desc: t('rememberPositionDesc'), control: { type: 'toggle', key: 'rememberPosition' } },
+            { name: t('scrollToZoom'), desc: t('scrollToZoomDesc'), control: { type: 'toggle', key: 'scrollToZoom' } },
             { name: t('mapWidthName'), desc: t('mapWidthDesc'), control: { type: 'slider', key: 'mapWidth', min: 20, max: 80, step: 5, displayFormat: value => `${value}%` } },
             {
                 type: 'group',
@@ -50,6 +51,8 @@ export class MdmapSettingTab extends PluginSettingTab {
             this.plugin.settingsActions.toggleParagraphs();
         } else if (key === 'revealInNote' && value !== settings.revealInNote) {
             this.plugin.settingsActions.toggleReveal();
+        } else if (key === 'scrollToZoom' && value !== settings.scrollToZoom) {
+            this.plugin.settingsActions.toggleScrollToZoom();
         } else {
             // What PluginSettingTab does by default: the value goes into `plugin.settings`, which is saved.
             (settings as unknown as Record<string, unknown>)[key] = value;
