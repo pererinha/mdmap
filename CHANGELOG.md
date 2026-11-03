@@ -6,8 +6,15 @@
   settings, off by default. On, the mouse wheel zooms the map instead of
   moving it. Two-finger scrolling on a trackpad zooms too, since it sends the
   same events; drag an empty part of the map to move it.
+- *Level limit*, a new number under the map's gear and in the plugin's
+  settings, 0 by default. It sets how many levels under the center the map
+  shows; 0 shows every level. The nodes past the limit stay in the note,
+  search does not find them, and the nodes on the last level show no button to
+  expand them.
 - Thanks to [OsicKwon](https://github.com/OsicKwon) for the suggestion behind
   *Scroll to zoom* ([#1](https://github.com/pererinha/mdmap/issues/1)).
+- Thanks to [sanketss84](https://github.com/sanketss84) for the suggestion
+  behind *Level limit* ([#2](https://github.com/pererinha/mdmap/issues/2)).
 
 ## 1.4.0
 
