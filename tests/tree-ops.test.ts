@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 import { PlainNode } from '../src/md-tree';
-import { ancestorIds, countDescendants, findNode, searchNodes, setText, withoutCollapsed } from '../src/tree-ops';
+import { ancestorIds, countDescendants, findNode, searchNodes, setText, withinLevels, withoutCollapsed } from '../src/tree-ops';
 
 const TREE: PlainNode = {
     id: 'root',
@@ -18,6 +18,23 @@ describe('tree-ops', () => {
         expect(shown.children.map(c => [c.id, c.children.length])).to.deep.equal([['a', 0], ['b', 0], ['c', 0]]);
         expect(findNode(TREE, 'a1')).to.not.equal(undefined);
         expect(withoutCollapsed(TREE, new Set(['root'])).children).to.deep.equal([]);
+    });
+
+    it('withinLevels keeps the levels under the root up to the limit, every level with 0, and leaves the tree untouched', () => {
+        const deep: PlainNode = { id: 'r', title: 'R', children: [{ id: 'x', title: 'X', children: [{ id: 'y', title: 'Y', children: [{ id: 'z', title: 'Z', children: [] }] }] }] };
+        expect(countDescendants(withinLevels(deep, 1))).to.equal(1);
+        expect(findNode(withinLevels(deep, 1), 'y')).to.equal(undefined);
+        expect(countDescendants(withinLevels(deep, 2))).to.equal(2);
+        expect(findNode(withinLevels(deep, 2), 'z')).to.equal(undefined);
+        expect(withinLevels(deep, 0)).to.deep.equal(deep);
+        expect(withinLevels(deep, 9)).to.deep.equal(deep);
+        expect(countDescendants(deep)).to.equal(3);
+    });
+
+    it('searchNodes in the tree within the level limit finds nothing past it', () => {
+        expect(searchNodes(TREE, 'no comment')).to.deep.equal(['a1']);
+        expect(searchNodes(withinLevels(TREE, 1), 'no comment')).to.deep.equal([]);
+        expect(searchNodes(withinLevels(TREE, 1), 'budget')).to.deep.equal(['c']);
     });
 
     it('countDescendants counts every node under the node', () => {

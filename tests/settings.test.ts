@@ -60,3 +60,9 @@ describe('scroll to zoom', () => {
         expect(DEFAULT_SETTINGS.scrollToZoom).to.equal(false);
     });
 });
+
+describe('level limit', () => {
+    it('shows every level until the user sets one', () => {
+        expect(DEFAULT_SETTINGS.levelLimit).to.equal(0);
+    });
+});

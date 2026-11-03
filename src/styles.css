@@ -370,6 +370,10 @@
 .mdmap-setting .checkbox-container:focus-within {
     outline: 2px solid var(--background-modifier-border-focus);
 }
+/* The level limit: a few digits. */
+.mdmap-setting .mdmap-level-limit {
+    width: 4.5em;
+}
 /* The colour editor, in the map's panel and in the modal the settings tab opens. */
 .mdmap-colors {
     display: flex;

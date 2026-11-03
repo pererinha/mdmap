@@ -25,6 +25,7 @@ export class MdmapSettingTab extends PluginSettingTab {
             { name: t('rememberPosition'), desc: t('rememberPositionDesc'), control: { type: 'toggle', key: 'rememberPosition' } },
             { name: t('scrollToZoom'), desc: t('scrollToZoomDesc'), control: { type: 'toggle', key: 'scrollToZoom' } },
             { name: t('mapWidthName'), desc: t('mapWidthDesc'), control: { type: 'slider', key: 'mapWidth', min: 20, max: 80, step: 5, displayFormat: value => `${value}%` } },
+            { name: t('levelLimitName'), desc: t('levelLimitDesc'), control: { type: 'number', key: 'levelLimit', min: 0, step: 1 } },
             {
                 type: 'group',
                 heading: t('nodeColors'),
@@ -53,6 +54,8 @@ export class MdmapSettingTab extends PluginSettingTab {
             this.plugin.settingsActions.toggleReveal();
         } else if (key === 'scrollToZoom' && value !== settings.scrollToZoom) {
             this.plugin.settingsActions.toggleScrollToZoom();
+        } else if (key === 'levelLimit') {
+            this.plugin.settingsActions.setLevelLimit(Number(value));
         } else {
             // What PluginSettingTab does by default: the value goes into `plugin.settings`, which is saved.
             (settings as unknown as Record<string, unknown>)[key] = value;

@@ -23,6 +23,7 @@ export interface SettingsActions {
     toggleParagraphs: () => void;
     toggleRememberPosition: () => void;
     toggleScrollToZoom: () => void;
+    setLevelLimit: (limit: number) => void;
     setColors: (colors: NodeColors) => void;
     toggleLock: () => void;
 }
@@ -280,6 +281,20 @@ export function SettingsPanel({ settings, actions, open, onOpenChange }: Setting
                     {toggle(t('showParagraphs'), settings.paragraphsAsNodes, actions.toggleParagraphs, !settings.listItemsAsNodes)}
                     {toggle(t('rememberPosition'), settings.rememberPosition, actions.toggleRememberPosition)}
                     {toggle(t('scrollToZoom'), settings.scrollToZoom, actions.toggleScrollToZoom)}
+                    <label className="mdmap-setting">
+                        <span>{t('levelLimitName')}</span>
+                        <input
+                            className="mdmap-level-limit"
+                            type="number"
+                            min={0}
+                            step={1}
+                            value={settings.levelLimit}
+                            onChange={event => {
+                                actions.setLevelLimit(event.target.valueAsNumber);
+                                setVersion(version => version + 1);
+                            }}
+                        />
+                    </label>
                     <ColorEditor settings={settings} actions={actions} />
                 </div>
             )}

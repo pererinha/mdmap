@@ -37,7 +37,7 @@ import { Facing, Layout, MdNodeData, NODE_TYPE, layoutTree } from './tree-layout
 import { t } from './i18n';
 import { MdmapSettings } from './settings';
 import { SettingsActions, SettingsPanel, iconRef } from './settings-panel';
-import { addChild, addSiblingAfter, ancestorIds, countDescendants, findNode, isDescendant, moveInto, moveSibling, remove, searchNodes, setText } from './tree-ops';
+import { addChild, addSiblingAfter, ancestorIds, countDescendants, findNode, isDescendant, moveInto, moveSibling, remove, searchNodes, setText, withinLevels } from './tree-ops';
 
 export interface ResolvedMedia {
     src: string;
@@ -58,6 +58,8 @@ export interface MapEditorHandle {
     setCollapsed(ids: string[]): void;
     /** On, the mouse wheel zooms the map; off, it moves the map. */
     setScrollToZoom(on: boolean): void;
+    /** Draws the map down to this many levels under the root; 0 draws every level. */
+    setLevelLimit(limit: number): void;
     /** The React Flow instance, for scripts that drive the view. */
     instance: ReactFlowInstance<EditorNode>;
 }
@@ -391,6 +393,8 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
     const animation = useRef<number | null>(null);
     /** Nodes whose children are hidden. */
     const collapsed = useRef<ReadonlySet<string>>(new Set(initialCollapsed));
+    /** The "Level limit" setting: nodes deeper than it are not drawn, searched or collapsed; the note keeps them. */
+    const levelLimit = useRef(settings.levelLimit);
     /** A node that focus() expanded the map to show; it is centered once it is measured. */
     const pendingFocus = useRef<string | null>(null);
     const [settingsOpen, setSettingsOpen] = useState(false);
@@ -405,11 +409,13 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
     /** Editor nodes and edges for the tree in the current layout and saved positions. */
     const build = useCallback(
         (root: PlainNode): { nodes: EditorNode[]; edges: Edge[] } => {
-            const laid = layoutTree(root, layoutRef.current, positionsRef.current, collapsed.current);
-            // The laid-out tree lacks the children of collapsed nodes; their fold buttons count them in the whole tree.
+            const shown = withinLevels(root, levelLimit.current);
+            const laid = layoutTree(shown, layoutRef.current, positionsRef.current, collapsed.current);
+            // The laid-out tree lacks the children of collapsed nodes; their fold buttons count them in the tree within
+            // the level limit, so a node on the last level has none.
             return {
                 nodes: laid.nodes.map(node => {
-                    const full = findNode(root, node.id);
+                    const full = findNode(shown, node.id);
                     const folded = collapsed.current.has(node.id);
                     return {
                         ...node,
@@ -623,6 +629,10 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
                 return flow.fitView({ padding: FIT_PADDING, maxZoom: FIT_MAX_ZOOM });
             },
             focus(id) {
+                // A node past the level limit is not drawn, so there is nothing to expand to or center.
+                if (!findNode(withinLevels(rootRef.current, levelLimit.current), id)) {
+                    return;
+                }
                 if (expandAbove(rootRef.current, id)) {
                     pendingFocus.current = id;
                     render(rootRef.current);
@@ -648,6 +658,10 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
                 render(rootRef.current);
             },
             setScrollToZoom,
+            setLevelLimit(limit) {
+                levelLimit.current = limit;
+                render(rootRef.current);
+            },
             instance: flow,
         };
         onReady(handleRef.current);
@@ -860,7 +874,10 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
                     const added = addChild(root, id);
                     expandAbove(added.root, added.id);
                     apply(added.root, 'addChild');
-                    startEditing(added.id);
+                    // A child past the level limit goes to the note but is not drawn, so there is no box to type in.
+                    if (findNode(withinLevels(added.root, levelLimit.current), added.id)) {
+                        startEditing(added.id);
+                    }
                     break;
                 }
                 case 'Enter': {
@@ -878,7 +895,7 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
                     break;
                 case ' ':
                     event.preventDefault();
-                    if (id !== root.id && (findNode(root, id)?.children.length ?? 0) > 0) {
+                    if (id !== root.id && (findNode(withinLevels(root, levelLimit.current), id)?.children.length ?? 0) > 0) {
                         toggle(id);
                     }
                     break;
@@ -895,7 +912,7 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
     );
 
     // `nodes` changes every time the tree is rendered, so the matches follow edits.
-    const matches = useMemo(() => searchNodes(rootRef.current, query), [query, nodes]);
+    const matches = useMemo(() => searchNodes(withinLevels(rootRef.current, levelLimit.current), query), [query, nodes]);
     const matched = useMemo(() => new Set(matches), [matches]);
     // An edit can leave fewer matches than the index; stepping then starts over.
     const at = current < matches.length ? current : -1;

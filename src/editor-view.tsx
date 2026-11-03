@@ -91,6 +91,11 @@ export default class EditorView extends ItemView {
         this.editor?.setScrollToZoom(this.settings.scrollToZoom);
     }
 
+    /** The map draws the levels the "Level limit" setting allows. */
+    applyLevelLimit() {
+        this.editor?.setLevelLimit(this.settings.levelLimit);
+    }
+
     /** Scrolls the note open next to the map to the node's line and highlights it; null clears the highlight. */
     reveal(id: string | null) {
         const note = this.app.workspace

@@ -11,6 +11,8 @@ export interface MdmapSettings {
     scrollToZoom: boolean;
     /** The mind map's share of the window when it opens next to the note, in percent; the note gets the rest. */
     mapWidth: number;
+    /** How many levels under the centre the map shows, its branches being level 1; 0 shows every level. The note keeps them all. */
+    levelLimit: number;
     /** The collapsed nodes of each note, by the note's path, as title paths ("A/B" for B under A). */
     collapsed: Record<string, string[]>;
     /** The colours picked in the map's settings, for each theme. */
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS: MdmapSettings = {
     rememberPosition: false,
     scrollToZoom: false,
     mapWidth: 50,
+    levelLimit: 0,
     collapsed: {},
     // Replaced whole on every change, never changed in place.
     colors: { light: NO_COLORS, dark: NO_COLORS },

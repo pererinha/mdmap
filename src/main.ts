@@ -36,6 +36,12 @@ export default class MdmapPlugin extends Plugin {
             void this.saveSettings();
             this.maps().forEach(view => view.applyScrollToZoom());
         },
+        setLevelLimit: limit => {
+            // The field can hold anything typed; a level count is a whole number, 0 or more.
+            this.settings.levelLimit = Math.max(0, Math.floor(Number.isFinite(limit) ? limit : 0));
+            void this.saveSettings();
+            this.maps().forEach(view => view.applyLevelLimit());
+        },
         setColors: colors => {
             this.settings.colors = colors;
             void this.saveSettings();

@@ -62,6 +62,11 @@ export function withoutCollapsed(root: PlainNode, collapsed: ReadonlySet<string>
     return { ...root, children: collapsed.has(root.id) ? [] : root.children.map(child => withoutCollapsed(child, collapsed)) };
 }
 
+/** The tree as the map shows it with a level limit: no node deeper than `limit`, the root's children being level 1; 0 keeps every level. */
+export function withinLevels(root: PlainNode, limit: number, depth = 0): PlainNode {
+    return { ...root, children: limit > 0 && depth >= limit ? [] : root.children.map(child => withinLevels(child, limit, depth + 1)) };
+}
+
 /** Ids of the nodes whose title or paragraph text contains `query`, ignoring case, in document order. */
 export function searchNodes(root: PlainNode, query: string): string[] {
     const needle = query.trim().toLowerCase();

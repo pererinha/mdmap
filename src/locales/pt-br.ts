@@ -23,6 +23,8 @@ export const ptBR: Strings = {
     showParagraphsDesc: 'Os parágrafos sob um título viram nós; desligado, o texto fica no título. Precisa de itens de lista e parágrafos como nós.',
     rememberPositionDesc: 'O mapa guarda onde você parou num comentário no fim da nota e abre ali de novo.',
     scrollToZoomDesc: 'A roda do mouse dá zoom no mapa em vez de movê-lo. Os dois dedos no trackpad também dão zoom; arraste uma parte vazia do mapa para movê-lo.',
+    levelLimitName: 'Limite de níveis',
+    levelLimitDesc: 'Quantos níveis abaixo do centro o mapa mostra: 1 mostra só os ramos ligados ao centro. 0 mostra todos os níveis. A nota continua com todos.',
     editColorsName: 'Cores dos nós',
     editColorsDesc: 'O centro, o texto dele e as cores dos ramos, para o tema claro e o escuro.',
     themeColorsDesc: 'Apaga todas as cores escolhidas, nos dois temas.',
