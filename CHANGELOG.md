@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- *Scroll to zoom*, a new switch under the map's gear and in the plugin's
+  settings, off by default. On, the mouse wheel zooms the map instead of
+  moving it. Two-finger scrolling on a trackpad zooms too, since it sends the
+  same events; drag an empty part of the map to move it.
+- Thanks to [OsicKwon](https://github.com/OsicKwon) for the suggestion behind
+  *Scroll to zoom* ([#1](https://github.com/pererinha/mdmap/issues/1)).
+
 ## 1.4.0
 
 - Undo and redo buttons under the layout buttons, for phones and tablets
