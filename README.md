@@ -130,8 +130,8 @@ directly into the vault (see [Development](#development)), and turn on
 | Undo / redo | Cmd+Z / Cmd+Shift+Z (Ctrl on Windows and Linux), or the arrows under the layout buttons |
 | Lock or unlock the map | Click the lock under the layout buttons. While it is closed, you can still move around, zoom, search, collapse, copy and click a node to see it in the note |
 | Search the map | Cmd+F (Ctrl on Windows and Linux) or click the search field, type; Enter / Shift+Enter center the next / previous match, Escape clears |
-| Move around the map | Scroll with two fingers on a trackpad or with the mouse wheel, or drag an empty part of the map |
-| Zoom | Pinch on a trackpad, or Cmd+scroll (Ctrl on Windows and Linux) |
+| Move around the map | Scroll with two fingers on a trackpad or with the mouse wheel, or drag an empty part of the map. With **Scroll to zoom** on, drag an empty part of the map |
+| Zoom | Pinch on a trackpad, or Cmd+scroll (Ctrl on Windows and Linux). With **Scroll to zoom** on, scroll with the mouse wheel or two fingers |
 
 The command **Copy current note as Mermaid mindmap** copies the whole note to
 the clipboard as a Mermaid `mindmap` block.
@@ -139,8 +139,8 @@ the clipboard as a Mermaid `mindmap` block.
 ## Settings and details
 
 **Settings.** The gear next to the layout buttons in the map has *Show
-paragraphs*, *Show clicked node in the note*, *Remember map position* and the
-colors. *Settings →
+paragraphs*, *Show clicked node in the note*, *Remember map position*,
+*Scroll to zoom* and the colors. *Settings →
 mdmap* has them too, and two more.
 
 - **List items and paragraphs as nodes** (on by default, only in *Settings →
@@ -157,6 +157,9 @@ mdmap* has them too, and two more.
   view in the note, and the map opens there again, at the zoom that fits the
   whole map. That includes the moves the map makes itself, such as a layout
   button or jumping to a search result, so the note is saved more often.
+- **Scroll to zoom** (off by default). When it is on, the mouse wheel zooms
+  the map instead of moving it. Two-finger scrolling on a trackpad zooms too,
+  since it sends the same events; drag an empty part of the map to move it.
 - **Mind map width** (50 % by default, only in *Settings → mdmap*). The
   map's share of the window, from 20 to 80 %, when it opens next to the note.
 - **Colors.** One tab for the light theme and one for the dark theme, each
