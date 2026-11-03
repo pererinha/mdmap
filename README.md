@@ -140,7 +140,7 @@ the clipboard as a Mermaid `mindmap` block.
 
 **Settings.** The gear next to the layout buttons in the map has *Show
 paragraphs*, *Show clicked node in the note*, *Remember map position*,
-*Scroll to zoom* and the colors. *Settings →
+*Scroll to zoom*, *Level limit* and the colors. *Settings →
 mdmap* has them too, and two more.
 
 - **List items and paragraphs as nodes** (on by default, only in *Settings →
@@ -162,6 +162,13 @@ mdmap* has them too, and two more.
   since it sends the same events; drag an empty part of the map to move it.
 - **Mind map width** (50 % by default, only in *Settings → mdmap*). The
   map's share of the window, from 20 to 80 %, when it opens next to the note.
+- **Level limit** (0 by default). How many levels
+  under the center the map shows: 1 shows only the branches on the center, 2
+  one level more, and 0 every level. The nodes past the limit stay in the
+  note, and the open map changes at once. On the last level, a node shows no
+  button to expand it, search does not find the nodes past the limit, and a
+  child added with Tab goes to the note without showing on the map. *Copy
+  current note as Mermaid mindmap* still copies the whole note.
 - **Colors.** One tab for the light theme and one for the dark theme, each
   with the center and six palette colors, which the top-level branches take
   in turn; after the sixth they start over, 25 % closer to white each round.
