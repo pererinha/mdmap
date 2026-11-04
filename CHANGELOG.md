@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
 
 - *Scroll to zoom*, a new switch under the map's gear and in the plugin's
   settings, off by default. On, the mouse wheel zooms the map instead of
