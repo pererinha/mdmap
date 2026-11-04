@@ -26,6 +26,8 @@ is no separate mind map file.
 - **Collapse and expand.** Hide the nodes under a node and show them again.
   Collapsing a heading or a list item folds it in the note, and folding it in
   the note collapses the node. The map remembers each note's collapsed nodes.
+- **Level limit.** Show the map only down to the level you choose, from the
+  gear or the plugin's settings. The note keeps every node.
 - **Colors.** Change the colors of the center, its text, the branches and the
   levels under each branch, separately for the light and the dark theme.
   Until you do, the map follows Obsidian's theme.
@@ -37,6 +39,8 @@ is no separate mind map file.
 - **The map stays where you left it.** Closing an image opened from a node, or
   resizing the window, leaves the map as it was. With *Remember map position*
   on, the map also opens again where you left it.
+- **Zoom with the mouse wheel.** Turn on *Scroll to zoom* and the wheel zooms
+  the map instead of moving it.
 - **Undo and redo** for changes made in the map, including a node dragged to
   a new place and a layout button, with the keyboard or the buttons under the
   layout buttons.
@@ -162,13 +166,13 @@ mdmap* has them too, and two more.
   since it sends the same events; drag an empty part of the map to move it.
 - **Mind map width** (50 % by default, only in *Settings → mdmap*). The
   map's share of the window, from 20 to 80 %, when it opens next to the note.
-- **Level limit** (0 by default). How many levels
-  under the center the map shows: 1 shows only the branches on the center, 2
-  one level more, and 0 every level. The nodes past the limit stay in the
-  note, and the open map changes at once. On the last level, a node shows no
-  button to expand it, search does not find the nodes past the limit, and a
-  child added with Tab goes to the note without showing on the map. *Copy
-  current note as Mermaid mindmap* still copies the whole note.
+- **Level limit** (0 by default). How many levels under the center the map
+  shows: 1 shows only the branches on the center, 2 one level more, and 0
+  every level. The nodes past the limit stay in the note, and the open map
+  changes at once. On the last level, a node shows no button to expand it,
+  search does not find the nodes past the limit, and a child added with Tab
+  goes to the note without showing on the map. *Copy current note as Mermaid
+  mindmap* still copies the whole note.
 - **Colors.** One tab for the light theme and one for the dark theme, each
   with the center and six palette colors, which the top-level branches take
   in turn; after the sixth they start over, 25 % closer to white each round.
@@ -213,7 +217,7 @@ git clone https://github.com/pererinha/mdmap.git
 cd mdmap
 npm install
 npm run build     # builds main.js and styles.css; with MDMAP_VAULT=/path/to/vault it also copies the plugin into that vault
-npm test          # unit tests for reading and writing Markdown, the layouts, the Mermaid export, the colors and the translations
+npm test          # unit tests for reading and writing Markdown, the layouts, the level limit, the Mermaid export, the colors and the translations
 ```
 
 To run tests in a real Obsidian app, see [e2e/README.md](e2e/README.md).
