@@ -55,7 +55,9 @@ async function searchCount(page, text) {
   await page.evaluate(async ({ file, content }) => {
     const existing = app.vault.getAbstractFileByPath(file);
     if (existing) await app.vault.modify(existing, content); else await app.vault.create(file, content);
+    // Saved, because reloading the plugin reads the settings from its data again.
     app.plugins.plugins.mdmap.settings.levelLimit = 0;
+    await app.plugins.plugins.mdmap.saveSettings();
   }, { file: FILE, content: CANAL });
   try {
     await reloadPlugin(page);
