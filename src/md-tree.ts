@@ -442,7 +442,7 @@ export function markdownOf(tree: MdTree, id: string): string {
     while (section.length > 0 && section[section.length - 1].trim() === '') {
         section.pop();
     }
-    const indent = section.length > 0 ? section[0].match(/^\s*/)![0] : '';
+    const indent = section.length > 0 ? section[0].match(/^\s*/)[0] : '';
     return section.map(line => (line.startsWith(indent) ? line.slice(indent.length) : line)).join('\n');
 }
 

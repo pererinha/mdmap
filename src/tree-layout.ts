@@ -178,7 +178,7 @@ function blockHeights(node: PlainNode, depth: number, heights: Map<string, numbe
 
 /** Total height of the given branches stacked with GAP_Y. */
 function stackHeight(branches: Branch[], heights: Map<string, number>): number {
-    return branches.reduce((sum, branch, index) => sum + heights.get(branch.node.id)! + (index > 0 ? GAP_Y : 0), 0);
+    return branches.reduce((sum, branch, index) => sum + heights.get(branch.node.id) + (index > 0 ? GAP_Y : 0), 0);
 }
 
 /**
@@ -198,14 +198,14 @@ function layoutSide(root: PlainNode, branches: Branch[], side: Side, heights: Ma
     const place = (node: PlainNode, depth: number, branch: number, parent: PlainNode, top: number): number => {
         const color = nodeColor(branch, depth);
         const size = estimateSize(node.title, depth, node.preview, node.media, node.text);
-        const block = heights.get(node.id)!;
+        const block = heights.get(node.id);
         let centerY = top + block / 2;
         if (node.children.length > 0) {
-            const stacked = node.children.reduce((sum, child, index) => sum + heights.get(child.id)! + (index > 0 ? GAP_Y : 0), 0);
+            const stacked = node.children.reduce((sum, child, index) => sum + heights.get(child.id) + (index > 0 ? GAP_Y : 0), 0);
             let y = top + (block - stacked) / 2;
             const centers = node.children.map(child => {
                 const center = place(child, depth + 1, branch, node, y);
-                y += heights.get(child.id)! + GAP_Y;
+                y += heights.get(child.id) + GAP_Y;
                 return center;
             });
             // Midway between the first and the last child, kept inside the node's own block.
@@ -219,13 +219,13 @@ function layoutSide(root: PlainNode, branches: Branch[], side: Side, heights: Ma
     let top = 0;
     for (const branch of branches) {
         place(branch.node, 1, branch.index, root, top);
-        top += heights.get(branch.node.id)! + GAP_Y;
+        top += heights.get(branch.node.id) + GAP_Y;
     }
 
     // The root's centre is at half the side's height once the caller centres the side on it.
     const centerOf = new Map(placed.map(entry => [entry.node.id, entry.centerY]));
     for (const { depth, parent, centerY } of placed) {
-        const parentCenter = parent === root ? height / 2 : centerOf.get(parent.id)!;
+        const parentCenter = parent === root ? height / 2 : centerOf.get(parent.id);
         fanSpread[depth] = Math.max(fanSpread[depth] ?? 0, Math.abs(centerY - parentCenter));
     }
 
@@ -270,7 +270,7 @@ export function layoutTree(
     const absolute = new Map(laid.nodes.map(node => [node.id, node]));
     const nodes: MdFlowNode[] = [];
     const visit = (plain: PlainNode, parent?: MdFlowNode) => {
-        const node = absolute.get(plain.id)!;
+        const node = absolute.get(plain.id);
         if (parent) {
             const offset = overrides[node.id] ?? { x: node.position.x - parent.position.x, y: node.position.y - parent.position.y };
             nodes.push({ ...node, parentId: parent.id, position: { ...offset } });
@@ -346,13 +346,13 @@ function clearSaved(nodes: MdFlowNode[], overrides: Record<string, XY>): void {
  * is shorter at that moment. Each side keeps the document order.
  */
 export function balanceSides(branches: Branch[], heights: Map<string, number>): { right: Branch[]; left: Branch[] } {
-    const order = branches.map((branch, index) => ({ branch, index })).sort((a, b) => heights.get(b.branch.node.id)! - heights.get(a.branch.node.id)! || a.index - b.index);
+    const order = branches.map((branch, index) => ({ branch, index })).sort((a, b) => heights.get(b.branch.node.id) - heights.get(a.branch.node.id) || a.index - b.index);
     const right: typeof order = [];
     const left: typeof order = [];
     let rightHeight = 0;
     let leftHeight = 0;
     for (const item of order) {
-        const added = heights.get(item.branch.node.id)! + GAP_Y;
+        const added = heights.get(item.branch.node.id) + GAP_Y;
         if (rightHeight <= leftHeight) {
             right.push(item);
             rightHeight += added;
@@ -431,7 +431,7 @@ function layoutRadial(root: PlainNode): { nodes: MdFlowNode[]; edges: Edge[] } {
     const maxDepth = Math.max(...Array.from(items.values()).map(item => item.depth));
     const weights = new Map<string, number>();
     const weigh = (node: PlainNode): number => {
-        const item = items.get(node.id)!;
+        const item = items.get(node.id);
         const across = Math.abs(Math.sin(item.angle)) * item.size.width + Math.abs(Math.cos(item.angle)) * item.size.height + RADIAL_GAP;
         const own = item.depth === 0 ? 0 : (across * maxDepth) / item.depth;
         const weight = Math.max(own, node.children.reduce((sum, child) => sum + weigh(child), 0));
@@ -439,11 +439,11 @@ function layoutRadial(root: PlainNode): { nodes: MdFlowNode[]; edges: Edge[] } {
         return weight;
     };
     const assign = (node: PlainNode, from: number, span: number) => {
-        items.get(node.id)!.angle = from + span / 2;
-        const total = node.children.reduce((sum, child) => sum + weights.get(child.id)!, 0);
+        items.get(node.id).angle = from + span / 2;
+        const total = node.children.reduce((sum, child) => sum + weights.get(child.id), 0);
         let start = from;
         for (const child of node.children) {
-            const share = total > 0 ? (span * weights.get(child.id)!) / total : 0;
+            const share = total > 0 ? (span * weights.get(child.id)) / total : 0;
             assign(child, start, share);
             start += share;
         }
@@ -515,10 +515,10 @@ function layoutRadial(root: PlainNode): { nodes: MdFlowNode[]; edges: Edge[] } {
         });
         // The edge leaves the parent on the side that faces the child, so it curves along the
         // way it travels instead of hooking at both ends.
-        const from = parent === root ? { x: 0, y: 0 } : center(items.get(parent!.id)!);
+        const from = parent === root ? { x: 0, y: 0 } : center(items.get(parent.id));
         const to = center(item);
         const facing: Facing = Math.abs(to.x - from.x) >= Math.abs(to.y - from.y) ? (to.x >= from.x ? 'right' : 'left') : to.y >= from.y ? 'bottom' : 'top';
-        edges.push(branchEdge(parent!, node, color, facing));
+        edges.push(branchEdge(parent, node, color, facing));
     });
     return { nodes, edges };
 }

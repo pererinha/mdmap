@@ -334,7 +334,7 @@ function MdNode({ id, data, selected }: NodeProps<EditorNode>) {
                 ref={iconRef('copy')}
                 onClick={e => {
                     e.stopPropagation();
-                    data.onCopy!(id);
+                    data.onCopy(id);
                 }}
             />
         )}
@@ -434,7 +434,7 @@ function Editor({ root: initialRoot, positions: initialPositions, view: initialV
                             resolved: (node.data.media ?? [])
                                 .map(link => ({ link, resolved: resolveMedia?.(link) ?? null }))
                                 .filter(item => item.resolved !== null)
-                                .map(item => ({ link: item.link, ...item.resolved! })),
+                                .map(item => ({ link: item.link, ...item.resolved })),
                         },
                     };
                 }),

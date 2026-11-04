@@ -62,7 +62,7 @@ function withColor(colors: ThemeColors, slot: Slot, color: string): ThemeColors 
     return { ...colors, branches };
 }
 
-const themeLabel = (theme: Theme) => THEMES.find(item => item.theme === theme)!.label;
+const themeLabel = (theme: Theme) => THEMES.find(item => item.theme === theme).label;
 const positionLabel = (at: number) =>
     `${t('branchColor')} ${(at % PALETTE_SIZE) + 1}${at < PALETTE_SIZE ? '' : ` · ${t('level')} ${Math.floor(at / PALETTE_SIZE) + 1}`}`;
 const slotLabel = (theme: Theme, slot: Slot) =>
